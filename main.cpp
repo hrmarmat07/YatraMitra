@@ -2,12 +2,11 @@
 
 int main() {
     Graph g ;
-    g.init(4) ;
-    g.name = {"A", "B", "C", "D"} ;
-    g.addEdge(0, 1, 4) ;
-    g.addEdge(0, 2, 2) ;
-    g.addEdge(2, 1, 1) ;
-    g.addEdge(1, 3, 5) ;
+    if (!g.loadFile("data/sample.txt")) {
+        return 1 ;
+    }
+    
+    cout << "Loaded " << g.n << " nodes, " << g.roadCount() << " roads\n\n" ;
     g.print() ;
     return 0 ;
 }
