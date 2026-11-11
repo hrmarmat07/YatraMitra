@@ -8,7 +8,10 @@ using namespace std ;
 
 struct Edge {
     int to ;
-    double w ;
+    double w ;       // weight the algorithms use (the score, later)
+    double dist ;    // km
+    double time ;    // minutes
+    double cost ;    // rupees
 };
 
 struct Graph {
@@ -33,6 +36,11 @@ struct Graph {
 
     }
 
+    void addEdge(int u , int v , double dist , double time , double cost){
+        adj[u].push_back({v,dist,dist,time,cost});
+        adj[v].push_back({u,dist,dist,time,cost});
+    }
+
     void print() const {
         for(int u = 0 ; u < n ; u++){
             cout << name[u] << ":";
@@ -42,6 +50,18 @@ struct Graph {
                 cout << "\n";       
         }
     }
+
+    void printDetails() const {
+        for(int u = 0 ; u < n ; u++){
+            cout << name[u] << ":";
+            for(Edge e : adj[u]){
+                cout << " " << name[e.to] << "(" << e.dist << " km, "
+                     << e.time << " min, Rs " << e.cost << ")";
+            }
+            cout << "\n";
+        }
+    }
+
     int roadCount() const {
         int total = 0 ;
         for(int u = 0 ; u < n; u++){

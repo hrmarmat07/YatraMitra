@@ -1,4 +1,5 @@
-#include "bellman_ford.h"
+#include "dijkstra.h"
+#include "trip.h"
 
 int main() {
     Graph g ;
@@ -10,19 +11,42 @@ int main() {
     g.print() ;
 
     int src = 0 , dst = 2 ;
-    PathResult r = bellmanFord(g , src) ;
-    if (r.negCycle) {
-        cout << "Negative cycle found\n" ;
-        return 0 ;
-    }
 
-    cout << "\nShortest " << g.name[src] << " -> " << g.name[dst]
-         << " = " << r.dist[dst] << " km\n" ;
-    vector<int> path = getPath(r , dst) ;
+    PathResult b = bellmanFord(g , src) ;
+    PathResult d = dijkstra(g , src , dst) ;
+
+    cout << "\nBellman-Ford: " << b.dist[dst] << " km"
+         << " | relaxations: " << b.relaxations << "\n" ;
+    cout << "Dijkstra    : " << d.dist[dst] << " km"
+         << " | relaxations: " << d.relaxations
+         << ", visited: " << d.visited << "\n" ;
+
+    vector<int> path = getPath(d , dst) ;
     for (int i = 0 ; i < path.size() ; i++) {
         cout << g.name[path[i]] ;
         if (i + 1 < path.size()) cout << " -> " ;
     }
-    cout << "\nRelaxations: " << r.relaxations << ", updates: " << r.updates << "\n" ;
+    cout << "\n" ;
+
+    Graph t ;
+    t.init(3) ;
+    t.name = {"Rajiv Chowk","India Gate","Red Fort"} ;
+    t.addEdge(0,1,3.9,15,40) ;     // km, minutes, rupees
+    t.addEdge(1,2,6.2,25,120) ;
+    cout << "\nThree-weight test:\n" ;
+    t.printDetails() ;
+
+    vector<Place> places ;
+    vector<Vehicle> vehicles ;
+    if (!loadPlaces("data/places.txt" , places) || !loadVehicles("data/vehicles.txt" , vehicles)) {
+        return 1 ;
+    }
+    cout << "\nPlaces: " << places.size() << ", vehicles: " << vehicles.size() << "\n" ;
+    for (Place p : places) {
+        cout << p.name << " (" << p.lat << ", " << p.lon << ") visit " << p.visitMin << " min\n" ;
+    }
+    for (Vehicle v : vehicles) {
+        cout << v.name << ": " << v.speed << " km/h, base Rs " << v.base << " + Rs " << v.perKm << "/km\n" ;
+    }
     return 0 ;
 }

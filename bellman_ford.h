@@ -11,6 +11,7 @@ struct PathResult {
     bool negCycle = false ;
     long long relaxations = 0 ;   // edges checked
     long long updates = 0 ;       // distances actually improved
+    long long visited = 0 ;       // nodes taken out of the heap (Dijkstra)
 };
 
 PathResult bellmanFord(const Graph& g , int src){
