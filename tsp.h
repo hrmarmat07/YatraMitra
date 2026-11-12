@@ -14,6 +14,7 @@ struct TourResult {
     double score = INF ;
     double time = 0 , cost = 0 , dist = 0 ;
     long long orders = 0 ;    // how many orders were tried
+    long long steps = 0 ;     // work done (Held-Karp state moves)
 };
 
 CostTable buildTable(Graph& city , const vector<int>& stops , Weights wt){
@@ -88,5 +89,8 @@ void printTour(const TourResult& r , const vector<Place>& places , const vector<
         if(i + 1 < r.order.size()) cout << " -> " ;
     }
     cout << "\nTravel: " << r.time << " min, Rs " << r.cost << ", " << r.dist << " km\n" ;
-    cout << "Score: " << r.score << ", orders tried: " << r.orders << "\n" ;
+    cout << "Score: " << r.score ;
+    if(r.orders) cout << ", orders tried: " << r.orders ;
+    if(r.steps) cout << ", steps: " << r.steps ;
+    cout << "\n" ;
 }
