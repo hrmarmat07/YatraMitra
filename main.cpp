@@ -1,6 +1,8 @@
 #include "dijkstra.h"
 #include "trip.h"
 #include "network.h"
+#include "score.h"
+
 
 int main() {
     Graph g ;
@@ -57,6 +59,19 @@ int main() {
         if (e.to == 2) {
             cout << "India_Gate -> Red_Fort: " << e.dist << " km, " << e.time << " min, Rs " << e.cost << "\n" ;
         }
+    }
+
+        Weights modes[3] = {FASTEST , CHEAPEST , BALANCED} ;
+    string modeName[3] = {"Fastest" , "Cheapest" , "Balanced"} ;
+    cout << "\nISKCON_Temple -> Lotus_Temple:\n" ;
+    for (int m = 0 ; m < 3 ; m++) {
+        applyScore(city , modes[m]) ;
+        PathResult r = dijkstra(city , 5 , 4) ;
+        vector<int> p = getPath(r , 4) ;
+        double dist , time , cost ;
+        routeTotals(city , p , dist , time , cost) ;
+        cout << modeName[m] << ": " << time << " min, Rs " << cost
+             << ", " << dist << " km, stops: " << p.size() << "\n" ;
     }
     return 0 ;
 }
