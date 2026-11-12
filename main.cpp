@@ -1,5 +1,6 @@
 #include "dijkstra.h"
 #include "trip.h"
+#include "network.h"
 
 int main() {
     Graph g ;
@@ -47,6 +48,15 @@ int main() {
     }
     for (Vehicle v : vehicles) {
         cout << v.name << ": " << v.speed << " km/h, base Rs " << v.base << " + Rs " << v.perKm << "/km\n" ;
+    }
+
+        Graph city ;
+    buildGraph(city , places , vehicles) ;
+    cout << "\nDelhi graph: " << city.n << " places, " << city.roadCount() << " travel options\n" ;
+    for (Edge e : city.adj[1]) {
+        if (e.to == 2) {
+            cout << "India_Gate -> Red_Fort: " << e.dist << " km, " << e.time << " min, Rs " << e.cost << "\n" ;
+        }
     }
     return 0 ;
 }
