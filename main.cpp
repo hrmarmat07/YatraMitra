@@ -1,5 +1,5 @@
 #include "menu.h"
-#include "fast.h"
+#include "plan.h"
 
 int main() {
     TripRequest req ;
@@ -21,23 +21,8 @@ int main() {
     }
 
     CostTable t = buildTable(city , stops , modes[req.mode]) ;
-
-    cout << "\nHeld-Karp (exact)" ;
-    TourResult h = heldKarp(t) ;
-    printTour(h , places , stops) ;
-
-    cout << "\nNearest neighbour" ;
-    TourResult nn = nearestNeighbour(t) ;
-    printTour(nn , places , stops) ;
-
-    cout << "\n2-opt after nearest neighbour" ;
-    TourResult two = twoOpt(t , nn) ;
-    printTour(two , places , stops) ;
-
-    if (h.score > 0) {
-        cout << "\nGap from exact: nearest neighbour "
-             << (nn.score - h.score) / h.score * 100 << " %, 2-opt "
-             << (two.score - h.score) / h.score * 100 << " %\n" ;
-    }
+    Plan plan = choosePlan(req , places , stops , t) ;
+    printPlan(plan , req , places , stops , city , vehicles) ;
+    writeHtml("plan.html" , plan , req , places , stops , city , vehicles) ;
     return 0 ;
 }

@@ -17,12 +17,13 @@ void buildGraph(Graph& g , const vector<Place>& places , const vector<Vehicle>& 
         for(int j = i + 1 ; j < n ; j++){
             double straight = Graph::haversineKm(places[i].lat , places[i].lon ,
                                                  places[j].lat , places[j].lon);
-            for(Vehicle v : vehicles){
+            for(int k = 0 ; k < vehicles.size() ; k++){
+                Vehicle v = vehicles[k] ;
                 double dist = straight * v.factor ;
                 if(v.name == "Walk" && dist > MAX_WALK_KM) continue ;
                 double time = dist / v.speed * 60 + v.wait ;
                 double cost = v.base + v.perKm * dist ;
-                g.addEdge(i , j , dist , time , cost);
+                g.addEdge(i , j , dist , time , cost , k);
             }
         }
     }

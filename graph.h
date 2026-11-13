@@ -8,10 +8,11 @@ using namespace std ;
 
 struct Edge {
     int to ;
-    double w ;       // weight the algorithms use (the score, later)
+    double w ;       // weight the algorithms use (the score)
     double dist ;    // km
     double time ;    // minutes
     double cost ;    // rupees
+    int mode = -1 ;  // which vehicle (position in the vehicles list), -1 if unknown
 };
 
 struct Graph {
@@ -39,6 +40,11 @@ struct Graph {
     void addEdge(int u , int v , double dist , double time , double cost){
         adj[u].push_back({v,dist,dist,time,cost});
         adj[v].push_back({u,dist,dist,time,cost});
+    }
+
+    void addEdge(int u , int v , double dist , double time , double cost , int mode){
+        adj[u].push_back({v,dist,dist,time,cost,mode});
+        adj[v].push_back({u,dist,dist,time,cost,mode});
     }
 
     void print() const {
