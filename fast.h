@@ -39,6 +39,8 @@ TourResult twoOpt(const CostTable& t , TourResult start , bool back = false){
     int n = t.n ;
     r.steps = 0 ;
     double cur = orderScore(t , r.order , back);
+    r.trail.clear();
+    r.trail.push_back(cur);
     bool improved = true ;
     while(improved){
         improved = false ;
@@ -49,6 +51,7 @@ TourResult twoOpt(const CostTable& t , TourResult start , bool back = false){
                 double s = orderScore(t , r.order , back);
                 if(s < cur - 1e-12){
                     cur = s ;
+                    r.trail.push_back(cur);
                     improved = true ;
                 }else{
                     reverse(r.order.begin() + i , r.order.begin() + j + 1);

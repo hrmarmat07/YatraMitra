@@ -15,6 +15,7 @@ struct TourResult {
     double time = 0 , cost = 0 , dist = 0 ;
     long long orders = 0 ;    // how many orders were tried
     long long steps = 0 ;     // work done (Held-Karp state moves)
+    vector<double> trail ;    // 2-opt: the score at the start and after every improvement
 };
 
 CostTable buildTable(Graph& city , const vector<int>& stops , Weights wt){
