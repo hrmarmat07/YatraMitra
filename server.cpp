@@ -1,14 +1,17 @@
 #include "httplib.h"
 #include "plan.h"
+#include <cstdlib>
 #include <sstream>
 using namespace std ;
 
 string q(const string& s){
     string o = "\"" ;
-    for(char c : s){
+    for(unsigned char c : s){
         if(c == '"' || c == '\\') o += '\\' ;
         if(c == '\n') o += "\\n" ;
-        else o += c ;
+        else if(c == '\r') o += "\\r" ;
+        else if(c == '\t') o += "\\t" ;
+        else if(c >= 32) o += c ;
     }
     return o + "\"" ;
 }
@@ -108,9 +111,21 @@ int main() {
                 return ;
             }
             TripRequest req ;
-            req.hours = number(rq.get_param_value("hours") , 1 , 24 , 6);
-            req.budget = number(rq.get_param_value("budget") , 0 , 100000 , 1500);
-            req.mode = (int)number(rq.get_param_value("mode") , 0 , 2 , 2);
+            req.hours = number(rq.get_param_value("hours") , 1 , 168 , -1);
+            req.budget = number(rq.get_param_value("budget") , 0 , 100000 , -1);
+            req.mode = (int)number(rq.get_param_value("mode") , 0 , 2 , -1);
+            if(req.hours < 0){
+                fail(rs , "Time must be between 1 and 168 hours");
+                return ;
+            }
+            if(req.budget < 0){
+                fail(rs , "Budget must be between 0 and 100000");
+                return ;
+            }
+            if(req.mode < 0){
+                fail(rs , "Choose Fastest, Cheapest or Balanced");
+                return ;
+            }
             for(string v : split(rq.get_param_value("vibes") , ',')){
                 int k = (int)number(v , 0 , 4 , -1);
                 if(k >= 0) req.vibe[k] = true ;
@@ -127,16 +142,15 @@ int main() {
                 fail(rs , "Choose at least one place");
                 return ;
             }
-            if(req.chosen.size() > 15){
-                fail(rs , "Choose at most 15 places");
+            if((int)req.chosen.size() > HK_LIMIT - 1){
+                fail(rs , "Choose at most " + to_string(HK_LIMIT - 1) + " places");
                 return ;
             }
 
             Graph city ;
             buildGraph(city , places , vehicles);
             Weights modes[3] = {FASTEST , CHEAPEST , BALANCED} ;
-            vector<int> stops ;
-            stops.push_back(0);
+            vector<int> stops = {0} ;
             for(int p : req.chosen) stops.push_back(p);
             CostTable t = buildTable(city , stops , modes[req.mode]);
             Plan plan = choosePlan(req , places , stops , t);
@@ -145,33 +159,86 @@ int main() {
                 rs.set_content("{\"ok\":true,\"empty\":true,\"message\":\"No plan fits your limits. Try more time or more money.\"}" , "application/json");
                 return ;
             }
-            string out = "{\"ok\":true,\"empty\":false,\"totals\":{\"time\":" + d(plan.time) + ",\"cost\":" + d(plan.cost)
+
+            string algoUsed = plan.order.size() <= 2 ? "Direct" :
+                              (int)plan.order.size() <= BNB_LIMIT ? "Branch & Bound + 2-opt" :
+                              (int)plan.order.size() <= HK_LIMIT ? "Held-Karp DP" : "2-opt Heuristic" ;
+
+            string out = "{\"ok\":true,\"empty\":false,\"algo\":" + q(algoUsed) + ",\"totals\":{\"time\":" + d(plan.time) + ",\"cost\":" + d(plan.cost)
                        + ",\"limitTime\":" + d(req.hours * 60 , 0) + ",\"limitCost\":" + d(req.budget , 0)
                        + ",\"visited\":" + to_string(plan.order.size() - 1) + ",\"asked\":" + to_string(req.chosen.size()) + "},\"rows\":[" ;
-            vector<Row> rows = buildRows(plan , places , stops , city , vehicles);
-            for(int i = 0 ; i < rows.size() ; i++){
-                out += string(i ? "," : "") + "{\"time\":" + q(rows[i].time) + ",\"title\":" + q(rows[i].title)
-                     + ",\"detail\":" + q(rows[i].detail) + ",\"travel\":" + (rows[i].travel ? "true" : "false") + "}" ;
+
+            double clock = START_MIN ;
+            bool firstRow = true ;
+            auto addRow = [&](double at , const string& title , const string& detail , bool travel ,
+                              double la1 = 0 , double lo1 = 0 , double la2 = 0 , double lo2 = 0 ,
+                              const string& mode = "" , const string& placeName = "" , double ticket = 0 , bool night = false){
+                int day = (int)(at / 1440) + 1 ;      // day 1 starts at 00:00 of the first day
+                string tm = day > 1 ? "Day " + to_string(day) + " \xC2\xB7 " + clockText(at) : clockText(at) ;
+                out += string(firstRow ? "" : ",") + "{\"time\":" + q(tm) + ",\"day\":" + to_string(day) + ",\"title\":" + q(title)
+                     + ",\"detail\":" + q(detail) + ",\"travel\":" + (travel ? "true" : "false")
+                     + ",\"fromLat\":" + d(la1 , 6) + ",\"fromLon\":" + d(lo1 , 6)
+                     + ",\"toLat\":" + d(la2 , 6) + ",\"toLon\":" + d(lo2 , 6)
+                     + ",\"mode\":" + q(mode) + ",\"place\":" + q(placeName) + ",\"ticket\":" + d(ticket , 0) + ",\"night\":" + (night ? "true" : "false") + "}" ;
+                firstRow = false ;
+            };
+
+            // each day is active from 09:00 to 19:00; after 19:00 the plan rests and goes on at 09:00 of the next day
+            const double DAY_START = 9 * 60 , DAY_END = 19 * 60 ;
+            auto nightIfLate = [&](){
+                if(fmod(clock , 1440) >= DAY_END){
+                    clock = (floor(clock / 1440) + 1) * 1440 + DAY_START ;
+                    addRow(clock , "Overnight rest" , "Lodging is not included in your budget" , false , 0 , 0 , 0 , 0 , "" , "" , 0 , true);
+                }
+            };
+
+            const Place& st = places[stops[0]] ;
+            addRow(clock , "Start at " + prettyName(st.name) , "" , false , st.lat , st.lon , st.lat , st.lon , "" , prettyName(st.name) , 0);
+
+            for(int i = 0 ; i + 1 < plan.order.size() ; i++){
+                int a = stops[plan.order[i]] , b = stops[plan.order[i + 1]] ;
+                PathResult r = dijkstra(city , a , b);
+                vector<int> path = getPath(r , b);
+                for(int k = 0 ; k + 1 < path.size() ; k++){
+                    nightIfLate();
+                    Edge e = bestEdge(city , path[k] , path[k + 1]);
+                    string mode = e.mode >= 0 ? vehicles[e.mode].name : "Travel" ;
+                    const Place& p1 = places[path[k]] ;
+                    const Place& p2 = places[path[k + 1]] ;
+                    addRow(clock , prettyName(mode) + " to " + prettyName(p2.name) ,
+                           roundText(e.time) + " min, Rs " + roundText(e.cost) , true ,
+                           p1.lat , p1.lon , p2.lat , p2.lon , mode , prettyName(p2.name) , 0);
+                    clock += e.time ;
+                }
+                nightIfLate();
+                const Place& pl = places[b] ;
+                addRow(clock , "Visit " + prettyName(pl.name) ,
+                       roundText(pl.visitMin) + " min, ticket Rs " + roundText(pl.ticket) , false ,
+                       pl.lat , pl.lon , pl.lat , pl.lon , "" , prettyName(pl.name) , pl.ticket);
+                clock += pl.visitMin ;
             }
+            addRow(clock , "Plan finished" , "" , false);
+
             out += "],\"route\":[" ;
             for(int i = 0 ; i < plan.order.size() ; i++){
                 Place& p = places[stops[plan.order[i]]] ;
-                out += string(i ? "," : "") + "{\"name\":" + q(prettyName(p.name)) + ",\"lat\":" + d(p.lat , 6) + ",\"lon\":" + d(p.lon , 6) + "}" ;
+                out += string(i ? "," : "") + "{\"name\":" + q(prettyName(p.name)) + ",\"lat\":" + d(p.lat , 6)
+                     + ",\"lon\":" + d(p.lon , 6) + ",\"ticket\":" + d(p.ticket , 0) + "}" ;
             }
             out += "],\"skipped\":[" ;
-            bool first = true ;
+            bool firstSkip = true ;
             for(int c : req.chosen){
                 bool used = false ;
                 for(int pos : plan.order){
                     if(pos != 0 && stops[pos] == c) used = true ;
                 }
                 if(!used){
-                    out += string(first ? "" : ",") + q(prettyName(places[c].name));
-                    first = false ;
+                    out += string(firstSkip ? "" : ",") + q(prettyName(places[c].name));
+                    firstSkip = false ;
                 }
             }
             rs.set_content(out + "]}" , "application/json");
-        }catch(const exception& e){
+        }catch(const exception&){
             fail(rs , "Something went wrong while making the plan");
         }
     });
@@ -180,9 +247,19 @@ int main() {
         cout << "Cannot find the web folder. Run this program from the project folder.\n";
         return 1 ;
     }
-    cout << "YatraMitra is running. Open http://127.0.0.1:8080 in your browser. Press Ctrl+C to stop.\n";
-    if(!svr.listen("127.0.0.1" , 8080)){
-        cout << "Could not start the server. Is port 8080 already in use?\n";
+
+    int port = 8080 ;
+    if(const char* env_p = getenv("PORT")){
+        int p = atoi(env_p);
+        if(p > 0 && p < 65536) port = p ;
+    }
+    string host = "127.0.0.1" ;                       // only this computer, safe for a lab demo
+    if(const char* h = getenv("HOST")) host = h ;
+    else if(getenv("PORT")) host = "0.0.0.0" ;        // a hosting service sets PORT, so listen for everyone
+    cout << "YatraMitra is running on http://" << host << ":" << port
+         << (host == "127.0.0.1" ? " (only this computer can open it)" : "") << "\n";
+    if(!svr.listen(host.c_str() , port)){
+        cout << "Could not start the server. Is port " << port << " already in use?\n";
         return 1 ;
     }
     return 0 ;

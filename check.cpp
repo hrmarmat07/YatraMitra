@@ -145,6 +145,39 @@ int main() {
         expect(heldKarp(t1).order.size() == 1 && hybridTour(t1).order.size() == 1 , "single stop works");
     }
 
+
+    // 5. Vehicle windows: local vehicles for short trips, intercity vehicles for long trips
+    {
+        vector<Place> pl = randomPlaces(3 , 1);
+        pl[0].lat = 28.60 ; pl[0].lon = 77.20 ;     // start
+        pl[1].lat = 28.61 ; pl[1].lon = 77.21 ;     // about 2 km away
+        pl[2].lat = 26.90 ; pl[2].lon = 75.80 ;     // about 250 km away
+        Vehicle walk = {"Walk" , 5 , 0 , 0 , 1.2 , 0} ;
+        Vehicle autoV = {"Auto" , 20 , 30 , 15 , 1.3 , 3 , 0 , 40} ;
+        Vehicle bus = {"Bus" , 55 , 100 , 2.2 , 1.25 , 20 , 40 , 1000} ;
+        Graph g ;
+        buildGraph(g , pl , {walk , autoV , bus});
+        bool nearOk = false , farOk = true , nearBus = false ;
+        for(Edge e : g.adj[0]){
+            if(e.to == 1){
+                nearOk = true ;
+                if(e.mode == 2) nearBus = true ;
+            }
+            if(e.to == 2 && e.mode != 2) farOk = false ;     // far trips must use the bus only
+        }
+        expect(nearOk && !nearBus , "a 2 km trip uses local vehicles, not the intercity bus");
+        expect(farOk && !g.adj[0].empty() , "a 250 km trip uses only the intercity bus (no Walk, no Auto)");
+        Graph g2 ;
+        buildGraph(g2 , pl , {bus});
+        int toNear = 0 ;
+        for(Edge e : g2.adj[0]){
+            if(e.to == 1) toNear++ ;
+        }
+        expect(toNear == 1 , "when no vehicle fits a pair, all vehicles are used so the graph stays connected");
+        PathResult r = dijkstra(g2 , 0);
+        expect(r.dist[1] < INF && r.dist[2] < INF , "every place can still be reached");
+    }
+
     cout << total - fails << " of " << total << " checks passed\n";
     return fails ? 1 : 0 ;
 }

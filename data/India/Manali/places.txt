@@ -1,0 +1,8 @@
+7
+Manali_Mall_Road 32.2432 77.1892 0 0 0 0 0 0 0
+Hadimba_Devi_Temple 32.2483 77.1808 60 0 7 9 9 2 8
+Solang_Valley 32.3160 77.1573 180 0 0 10 1 4 9
+Old_Manali_Cafes 32.2562 77.1818 120 0 2 8 1 10 10
+Jogini_Waterfall 32.2756 77.1894 150 0 0 10 3 1 10
+Vashisht_Hot_Springs 32.2655 77.1879 75 0 4 7 8 3 9
+Manu_Temple 32.2587 77.1778 60 0 6 7 9 1 8

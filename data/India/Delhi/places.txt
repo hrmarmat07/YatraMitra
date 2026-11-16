@@ -1,8 +1,14 @@
-7
+13
 Rajiv_Chowk 28.6328 77.2197 0 0 0 0 0 0 0
 India_Gate 28.6129 77.2295 45 0 6 9 1 2 7
-Red_Fort 28.6562 77.2410 75 0 9 8 2 3 4
-Qutub_Minar 28.5245 77.1855 60 0 9 8 1 1 4
+Red_Fort 28.6562 77.2410 75 50 9 8 2 3 4
+Qutub_Minar 28.5245 77.1855 60 40 9 8 1 1 4
 Lotus_Temple 28.5535 77.2588 60 0 2 7 8 0 9
 ISKCON_Temple 28.5575 77.2420 40 0 1 5 9 2 7
-Humayuns_Tomb 28.5933 77.2507 60 0 9 8 2 0 7
+Humayuns_Tomb 28.5933 77.2507 60 40 9 8 2 0 7
+Akshardham_Temple 28.6127 77.2773 90 0 4 9 10 2 8
+Jama_Masjid 28.6507 77.2334 45 0 9 8 8 6 3
+Chandni_Chowk 28.6506 77.2303 60 0 8 7 1 10 2
+Lodhi_Garden 28.5931 77.2197 60 0 6 9 1 1 10
+Hauz_Khas_Village 28.5494 77.1942 75 0 6 9 0 8 8
+National_Museum 28.6118 77.2192 90 20 10 4 1 0 5

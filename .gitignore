@@ -1,5 +1,14 @@
-a
+cat << 'EOF' > .gitignore
 main
+a
 check
+compare
 bench
-plan.html
+tests
+server
+*.html
+!web/index.html
+*.csv
+*.png
+__pycache__/
+EOF

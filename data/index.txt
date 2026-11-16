@@ -1,2 +1,7 @@
-1
+6
 India Delhi
+India Delhi_Weekend
+India Jaipur
+India Agra
+India Rishikesh
+India Manali

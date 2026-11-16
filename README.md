@@ -33,7 +33,7 @@ ZigZag_Route/
   gen.h               random trips for check.cpp and bench.cpp
   server.cpp          local web server: uses the same planner code and serves web/
   httplib.h           the web server library (cpp-httplib, MIT license)
-  web/                the web pages: index.html, app.js, and img/ for optional place photos
+  web/                the web pages: index.html (structure), style.css (look), app.js (behaviour), img/ (optional photos)
   fetch_city.py       fills the data folder for any city from free map services
   test_fetch.py       tests fetch_city.py with fake service answers
   plot.py             draws graphs from results.csv and select.csv

@@ -1,5 +1,6 @@
 #pragma once
 #include "graph.h"
+#include <sstream>
 using namespace std ;
 
 struct Place {
@@ -17,6 +18,8 @@ struct Vehicle {
     double perKm ;      // rupees for each km
     double factor ;     // road factor (road km / straight km)
     double wait ;       // waiting minutes
+    double minKm = 0 ;  // shortest trip this vehicle is used for (optional column 7)
+    double maxKm = 1e9 ;// longest trip this vehicle is used for (optional column 8)
 };
 
 bool loadPlaces(const string& path , vector<Place>& places){
@@ -52,18 +55,29 @@ bool loadVehicles(const string& path , vector<Vehicle>& vehicles){
         cout << "Cannot open " << path << "\n";
         return false ;
     }
-    int n ;
-    in >> n ;
-    if(!in || n <= 0){
+    string line ;
+    int n = 0 ;
+    if(!getline(in , line) || !(istringstream(line) >> n) || n <= 0){
         cout << "Bad data in " << path << "\n";
         return false ;
     }
-    vehicles.assign(n , Vehicle());
-    for(int i = 0 ; i < n ; i++){
-        Vehicle& v = vehicles[i] ;
-        in >> v.name >> v.speed >> v.base >> v.perKm >> v.factor >> v.wait ;
+    vehicles.clear();
+    while((int)vehicles.size() < n && getline(in , line)){
+        if(line.find_first_not_of(" \t\r") == string::npos) continue ;
+        istringstream ls(line);
+        Vehicle v ;
+        if(!(ls >> v.name >> v.speed >> v.base >> v.perKm >> v.factor >> v.wait)){
+            cout << "Bad data in " << path << "\n";
+            return false ;
+        }
+        double lo , hi ;
+        if(ls >> lo >> hi){
+            v.minKm = lo ;
+            v.maxKm = hi ;
+        }
+        vehicles.push_back(v);
     }
-    if(!in){
+    if((int)vehicles.size() != n){
         cout << "Bad data in " << path << "\n";
         return false ;
     }

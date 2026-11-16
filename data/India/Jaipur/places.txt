@@ -1,0 +1,9 @@
+8
+Jaipur_Junction 26.9196 75.7880 0 0 0 0 0 0 0
+Hawa_Mahal 26.9239 75.8267 60 50 9 10 1 5 5
+Amber_Fort 26.9855 75.8513 150 100 10 9 1 2 6
+City_Palace_Jaipur 26.9258 75.8237 90 200 9 9 1 2 6
+Jantar_Mantar 26.9248 75.8246 60 50 8 7 1 0 5
+Nahargarh_Fort 26.9373 75.8155 120 50 8 10 1 4 9
+Jal_Mahal 26.9535 75.8462 40 0 7 10 1 3 8
+Albert_Hall_Museum 26.9116 75.8195 75 40 9 8 0 1 6

@@ -26,7 +26,7 @@ double placeValue(const Place& p , const TripRequest& req){
         }
         s /= 5 ;
     }
-    return s + 0.1 ;          // small base value, so a place is never worth zero
+    return s + 0.1 ;
 }
 
 CostTable subTable(const CostTable& t , const vector<int>& keep){
@@ -65,8 +65,6 @@ Plan makePlan(const TripRequest& req , const vector<Place>& places , const vecto
     return p ;
 }
 
-// Knapsack with two limits (time and money). The travel part of each place is
-// estimated with the average travel time and cost between the stops.
 vector<int> knapsackPick(const TripRequest& req , const vector<Place>& places ,
                          const vector<int>& stops , const CostTable& t){
     int n = t.n ;
@@ -85,7 +83,7 @@ vector<int> knapsackPick(const TripRequest& req , const vector<Place>& places ,
     double avgC = cnt ? sumC / cnt : 0 ;
 
     int T = (int)(req.hours * 60) ;
-    double unit = max(10.0 , req.budget / 200.0) ;       // money is counted in buckets
+    double unit = max(10.0 , req.budget / 200.0) ;
     int B = (int)(req.budget / unit) ;
 
     vector<int> wt(m) , wc(m) ;
@@ -110,8 +108,7 @@ vector<int> knapsackPick(const TripRequest& req , const vector<Place>& places ,
         }
     }
 
-    vector<int> keep ;
-    keep.push_back(0);
+    vector<int> keep = {0} ;
     int c = T , b = B ;
     vector<int> chosen ;
     for(int i = m - 1 ; i >= 0 ; i--){
@@ -122,41 +119,62 @@ vector<int> knapsackPick(const TripRequest& req , const vector<Place>& places ,
         }
     }
     reverse(chosen.begin() , chosen.end());
-    for(int p : chosen){
-        keep.push_back(p);
-    }
+    for(int p : chosen) keep.push_back(p);
     return keep ;
 }
 
-// After a plan fits, try to add the skipped places again, best value first.
-// A place is kept only if the new trip still fits both limits.
+// Try adding skipped places or swapping them with lower-value kept places until nothing improves
 Plan growPlan(const TripRequest& req , const vector<Place>& places , const vector<int>& stops ,
               const CostTable& t , vector<int> keep , Plan best){
-    vector<int> skipped ;
-    for(int i = 1 ; i < t.n ; i++){
-        if(find(keep.begin() , keep.end() , i) == keep.end()) skipped.push_back(i);
-    }
-    sort(skipped.begin() , skipped.end() , [&](int a , int b){
-        return placeValue(places[stops[a]] , req) > placeValue(places[stops[b]] , req);
-    });
-    for(int add : skipped){
-        vector<int> trial = keep ;
-        trial.push_back(add);
-        sort(trial.begin() + 1 , trial.end());
-        CostTable s = subTable(t , trial);
-        TourResult r = hybridTour(s);
-        Plan p = makePlan(req , places , stops , trial , r);
-        if(p.feasible){
-            keep = trial ;
-            best = p ;
+    bool changed = true ;
+    while(changed){
+        changed = false ;
+        vector<int> skipped ;
+        for(int i = 1 ; i < t.n ; i++){
+            if(find(keep.begin() , keep.end() , i) == keep.end()) skipped.push_back(i);
+        }
+        sort(skipped.begin() , skipped.end() , [&](int a , int b){
+            return placeValue(places[stops[a]] , req) > placeValue(places[stops[b]] , req);
+        });
+
+        // 1. Try adding a skipped place
+        for(int add : skipped){
+            vector<int> trial = keep ;
+            trial.push_back(add);
+            sort(trial.begin() + 1 , trial.end());
+            Plan p = makePlan(req , places , stops , trial , hybridTour(subTable(t , trial)));
+            if(p.feasible){
+                keep = trial ;
+                best = p ;
+                changed = true ;
+                break ;
+            }
+        }
+        if(changed) continue ;
+
+        // 2. Try swapping a higher-value skipped place with a lower-value kept place
+        for(int add : skipped){
+            double addVal = placeValue(places[stops[add]] , req);
+            for(int k = 1 ; k < keep.size() ; k++){
+                double curVal = placeValue(places[stops[keep[k]]] , req);
+                if(addVal <= curVal + 1e-9) continue ;
+                vector<int> trial = keep ;
+                trial[k] = add ;
+                sort(trial.begin() + 1 , trial.end());
+                Plan p = makePlan(req , places , stops , trial , hybridTour(subTable(t , trial)));
+                if(p.feasible){
+                    keep = trial ;
+                    best = p ;
+                    changed = true ;
+                    break ;
+                }
+            }
+            if(changed) break ;
         }
     }
     return best ;
 }
 
-// Knapsack picks the places, the hybrid orders them, and the real totals are
-// checked. If the trip is still too long or too costly, the place that gives
-// the least value for its time is dropped and the order is made again.
 Plan choosePlan(const TripRequest& req , const vector<Place>& places ,
                 const vector<int>& stops , const CostTable& t){
     vector<int> keep = knapsackPick(req , places , stops , t);
@@ -166,16 +184,16 @@ Plan choosePlan(const TripRequest& req , const vector<Place>& places ,
             none.order = {0} ;
             return none ;
         }
-        CostTable s = subTable(t , keep);
-        TourResult r = hybridTour(s);
-        Plan p = makePlan(req , places , stops , keep , r);
+        Plan p = makePlan(req , places , stops , keep , hybridTour(subTable(t , keep)));
         if(p.feasible) return growPlan(req , places , stops , t , keep , p) ;
 
+        bool overBudget = p.cost > req.budget + 1e-9 ;
         int worst = 1 ;
         double worstRatio = INF ;
         for(int i = 1 ; i < keep.size() ; i++){
             const Place& pl = places[stops[keep[i]]] ;
-            double ratio = placeValue(pl , req) / (pl.visitMin + 1) ;
+            double penalty = overBudget ? (pl.ticket + 10.0) : (pl.visitMin + 1.0) ;
+            double ratio = placeValue(pl , req) / penalty ;
             if(ratio < worstRatio){
                 worstRatio = ratio ;
                 worst = i ;
@@ -185,8 +203,6 @@ Plan choosePlan(const TripRequest& req , const vector<Place>& places ,
     }
 }
 
-// Exact answer for small trips: Held-Karp over every subset of places. It remembers
-// the time and cost of the best route for each subset, so both limits are checked.
 Plan exactBest(const TripRequest& req , const vector<Place>& places ,
                const vector<int>& stops , const CostTable& t){
     Plan best ;

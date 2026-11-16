@@ -93,17 +93,8 @@ void writeHtml(const string& path , const Plan& p , const TripRequest& req , con
     out << "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
         << "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
         << "<title>YatraMitra plan</title>\n"
-        << "<link href=\"https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Patrick+Hand&display=swap\" rel=\"stylesheet\">\n"
-        << "<style>\n"
-        << "body{margin:0;font:19px 'Patrick Hand',cursive,sans-serif;color:#2B2B2B;background:#FFFDF6}\n"
-        << "h1,h2{font-family:'Caveat',cursive,sans-serif}\n"
-        << ".wrap{max-width:900px;margin:0 auto;padding:24px}\n"
-        << ".card{background:#fff;border:3px solid #2B2B2B;border-radius:18px 6px 16px 6px;box-shadow:4px 4px 0 #2B2B2B;padding:16px;margin:16px 0}\n"
-        << ".stats{display:flex;gap:16px;flex-wrap:wrap}.stats .card{flex:1;min-width:150px;margin:0}\n"
-        << ".big{font:700 38px 'Caveat',cursive,sans-serif}\n"
-        << ".row{display:flex;gap:14px;padding:4px 0}.t{width:60px;font-weight:bold}\n"
-        << ".tr{color:#4A4A4A;margin-left:74px;font-size:17px}\n"
-        << "</style>\n</head>\n<body>\n<div class=\"wrap\">\n";
+        << "<link rel=\"stylesheet\" href=\"style.css\">\n"
+        << "</head>\n<body>\n<div class=\"wrap\">\n";
     out << "<h1>YatraMitra: your day in " << prettyName(req.city) << "</h1>\n";
     if(p.order.size() <= 1){
         out << "<div class=\"card\">No plan fits your limits. Try more time or more money.</div>\n</div>\n</body>\n</html>\n";
@@ -160,6 +151,6 @@ void writeHtml(const string& path , const Plan& p , const TripRequest& req , con
         }
         if(!used) skipped += "<p>Skipped " + prettyName(places[c].name) + ": it did not fit your time and budget along with the places that match your vibes better.</p>\n" ;
     }
-    if(skipped != "") out << "<div class=\"card\" style=\"background:#FFF3A8\"><h2>Why this plan?</h2>\n" << skipped << "</div>\n";
-    out << "<p>Times and fares are approximate sample values.</p>\n</div>\n</body>\n</html>\n";
+    if(skipped != "") out << "<div class=\"card note\"><h2>Why this plan?</h2>\n" << skipped << "</div>\n";
+    out << "<p class=\"mut\">Times and fares are approximate sample values.</p>\n</div>\n</body>\n</html>\n";
 }
