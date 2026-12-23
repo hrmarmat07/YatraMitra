@@ -1,14 +1,10 @@
-cat << 'EOF' > .gitignore
-main
 a
-check
-compare
-bench
-tests
+main
 server
-*.html
-!web/index.html
-*.csv
-*.png
+check
+bench
+compare
+data/cache/
 __pycache__/
-EOF
+*.o
+docs/

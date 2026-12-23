@@ -2,7 +2,7 @@
 #include "trip.h"
 using namespace std ;
 
-const double MAX_WALK_KM = 3.0 ;   // nobody walks further than this
+const double MAX_WALK_KM = 3.0 ;   
 
 void buildGraph(Graph& g , const vector<Place>& places , const vector<Vehicle>& vehicles){
     int n = places.size();
@@ -17,7 +17,6 @@ void buildGraph(Graph& g , const vector<Place>& places , const vector<Vehicle>& 
         for(int j = i + 1 ; j < n ; j++){
             double straight = Graph::haversineKm(places[i].lat , places[i].lon ,
                                                  places[j].lat , places[j].lon);
-            // a vehicle is used only if the trip length is inside its window (Walk is capped at 3 km)
             int added = 0 ;
             for(int pass = 0 ; pass < 2 && added == 0 ; pass++){
                 for(int k = 0 ; k < vehicles.size() ; k++){
@@ -33,7 +32,7 @@ void buildGraph(Graph& g , const vector<Place>& places , const vector<Vehicle>& 
                     g.addEdge(i , j , dist , time , cost , k);
                     added++ ;
                 }
-            }   // if no vehicle fits, the second pass uses all of them, so every pair stays connected
+            }   
         }
     }
 }

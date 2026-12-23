@@ -8,11 +8,11 @@ using namespace std ;
 
 struct Edge {
     int to ;
-    double w ;       // weight the algorithms use (the score)
-    double dist ;    // km
-    double time ;    // minutes
-    double cost ;    // rupees
-    int mode = -1 ;  // which vehicle (position in the vehicles list), -1 if unknown
+    double w ;       
+    double dist ;
+    double time ;    
+    double cost ;    
+    int mode = -1 ;
 };
 
 struct Graph {

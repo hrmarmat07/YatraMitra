@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YatraMitra — Smart Trip & Route Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#15364B">
+</head>
+<body>
+<svg class="defs" width="0" height="0" aria-hidden="true"><defs>
+<linearGradient id="g0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7B267"/><stop offset="1" stop-color="#FDE4B8"/></linearGradient>
+<linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD3F4"/><stop offset="1" stop-color="#FBD3E0"/></linearGradient>
+<linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BBA6F0"/><stop offset="1" stop-color="#FBD3E0"/></linearGradient>
+<linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC970"/><stop offset="1" stop-color="#FF9E7A"/></linearGradient>
+<linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ADFCB"/><stop offset="1" stop-color="#E2F6EC"/></linearGradient>
+</defs></svg>
+
+<nav class="nav">
+  <div class="logo"><i aria-hidden="true">&#129517;</i>YatraMitra</div>
+  <div class="stepper" aria-label="Steps">
+    <div id="s1" class="st on"><b>1</b><span class="t">Places</span></div>
+    <div class="ln"></div>
+    <div id="s2" class="st"><b>2</b><span class="t">Limits</span></div>
+    <div class="ln"></div>
+    <div id="s3" class="st"><b>3</b><span class="t">Plan</span></div>
+  </div>
+</nav>
+
+<section id="p1">
+  <div class="hero">
+    <h1>Plan your perfect trip in <em>any city</em></h1>
+    <p>Pick the places you love, set your budget and days, and get an optimized route with live map & booking links.</p>
+    <div class="finder">
+      <label class="f">Country<select id="country" class="sel"></select></label>
+      <label class="f">City<select id="city" class="sel"></select></label>
+    </div>
+    <svg class="sky" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path fill="#FFF7EC" d="M0 150V118h90V92q30-42 60 0v26h60V72h10V52h8v20h10v46h90V104q40-62 80 0v14h100V82h8V62h8v20h8v36h120V98q35-56 70 0v20h110v-12h60V76h10V56h10v20h10v42h90V94q30-36 60 0v24h130v-8h110v40z"/></svg>
+  </div>
+  <main>
+    <div class="sec">
+      <div id="err" class="err" role="alert" hidden></div>
+      <div class="sechead">
+        <div>
+          <h2>Explore & select places</h2>
+          <div class="mut" id="startnote"></div>
+        </div>
+        <div class="chips" id="presets"></div>
+      </div>
+      <div id="grid" class="grid"></div>
+      <div class="bar"><b id="count">0 places selected</b><button id="next1" class="btn" disabled>Continue</button></div>
+    </div>
+  </main>
+</section>
+
+<main id="rest" hidden>
+  <div id="err2" class="err" role="alert" hidden></div>
+  <section id="p2" hidden>
+    <div class="banner"><h1>Set your limits</h1><p>We choose the best places and order that fit your time and wallet.</p></div>
+    <div class="two top-gap">
+      <div class="panel">
+        <div class="field">
+          <label for="hours">Trip Duration (Sightseeing Hours)</label>
+          <div class="big" id="hoursText">1 Day (6 hrs active)</div>
+          <input id="hours" type="range" min="2" max="50" value="6">
+          <div class="chips" id="dayChips">
+            <button type="button" class="chip" data-h="6">1 Day (6h)</button>
+            <button type="button" class="chip" data-h="16">2 Days (16h)</button>
+            <button type="button" class="chip" data-h="26">3 Days (26h)</button>
+            <button type="button" class="chip" data-h="45">5 Days (45h)</button>
+          </div>
+        </div>
+        <div class="field"><label for="budget">Budget</label><div class="money"><span>&#8377;</span><input id="budget" class="sel" type="number" min="0" max="100000" value="1500"></div>
+        <div class="chips" id="chips"></div></div>
+        <div class="field"><span class="lab">What matters most?</span><div id="modes" class="modes"></div></div>
+        <div class="field last"><span class="lab">Your vibe</span><div id="vibes" class="vibes"></div></div>
+      </div>
+      <div class="panel sum">
+        <h3 class="sum-title">Your trip</h3>
+        <div class="r"><span class="mut">City</span><b id="sumCity"></b></div>
+        <div class="r"><span class="mut">Places</span><b id="sumPlaces"></b></div>
+        <div class="r"><span class="mut">Duration</span><b id="sumTime"></b></div>
+        <div class="r"><span class="mut">Budget</span><b id="sumBudget"></b></div>
+        <div class="sum-actions"><button id="make" class="btn">Make my plan</button><button id="back2" class="btn alt">Back</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="p3" hidden>
+    <div class="banner">
+      <div class="banner-row">
+        <div><h1 id="planCity"></h1><p id="planSub"></p></div>
+        <span class="algo-pill" id="algoBadge"></span>
+      </div>
+    </div>
+    <div id="loading" hidden><div class="spin" role="status" aria-label="Making your plan"></div></div>
+    <div id="result" hidden>
+      <div class="stats">
+        <div class="stat"><small>Total time</small><strong id="tTime"></strong></div>
+        <div class="stat"><small>Total cost</small><strong id="tCost"></strong></div>
+        <div class="stat"><small>Places visited</small><strong id="tPlaces"></strong></div>
+      </div>
+      <div class="two even">
+        <div class="panel tl" id="timeline"></div>
+        <div class="side">
+          <div class="panel map-card">
+            <div id="map" class="map"></div>
+            <a id="gmapsAll" class="btn gmaps-btn" target="_blank" rel="noopener">&#128506; Open Full Route in Google Maps</a>
+          </div>
+          <div class="panel book-card">
+            <h3>Book &amp; Travel Options</h3>
+            <p class="mut small">Compare stays, rides, and intercity tickets for <span id="bookCityName"></span>:</p>
+            <div class="book-links" id="bookHub"></div>
+          </div>
+          <div id="why" class="note" hidden><b>Why this plan?</b><p id="whyText" class="why-text"></p></div>
+        </div>
+      </div>
+    </div>
+    <div id="empty" class="note empty" hidden></div>
+    <div class="btns">
+      <button id="share" class="btn">&#128279; Share trip link</button>
+      <button id="copy" class="btn alt">Copy timeline</button>
+      <button id="print" class="btn alt">Print / PDF</button>
+      <button id="again" class="btn alt">Change limits</button>
+      <button id="start" class="btn alt">New trip</button>
+    </div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

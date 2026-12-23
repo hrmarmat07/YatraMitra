@@ -2,16 +2,16 @@
 #include "fast.h"
 using namespace std ;
 
-const int BNB_LIMIT = 13 ;   // up to this many stops: branch and bound (measured faster than Held-Karp)
+const int BNB_LIMIT = 13 ;   
 
 struct BnB {
     const CostTable* t ;
     int n ;
-    double best ;            // upper limit: the best trip found so far
-    vector<double> minIn ;   // cheapest road into each stop
+    double best ;            
+    vector<double> minIn ;   
     vector<int> bestOrder , cur ;
     vector<bool> used ;
-    long long nodes = 0 ;    // partial trips looked at
+    long long nodes = 0 ;    
 };
 
 void bnbSearch(BnB& b , double soFar , double remain){
@@ -27,8 +27,8 @@ void bnbSearch(BnB& b , double soFar , double remain){
     for(int j = 1 ; j < b.n ; j++){
         if(b.used[j]) continue ;
         double s = soFar + b.t->score[b.cur.back()][j] ;
-        double rest = remain - b.minIn[j] ;      // every stop still to visit needs one road into it
-        if(s + rest >= b.best - 1e-12) continue ;   // cannot beat the limit
+        double rest = remain - b.minIn[j] ;      
+        if(s + rest >= b.best - 1e-12) continue ;   
         b.used[j] = true ;
         b.cur.push_back(j) ;
         bnbSearch(b , s , rest) ;
@@ -42,8 +42,8 @@ TourResult hybridTour(const CostTable& t){
     TourResult r = twoOpt(t , nn) ;
     if(t.n <= 2) return r ;
     if(t.n > BNB_LIMIT){
-        if(t.n <= HK_LIMIT) return heldKarp(t) ;   // 14 to 16 stops: Held-Karp, steady worst case
-        return r ;                                  // more than 16 stops: 2-opt answer
+        if(t.n <= HK_LIMIT) return heldKarp(t) ;   
+        return r ;
     }
 
     BnB b ;

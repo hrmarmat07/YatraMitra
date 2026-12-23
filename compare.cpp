@@ -146,7 +146,7 @@ int main(int argc , char** argv) {
     struct PlanRow { string name ; Plan p ; bool ran ; } plans[3] = {
         {"Visit everything" , everything , true} ,
         {"Our place choice" , chosen , true} ,
-        {"Exact best" , best , n <= HK_LIMIT}
+        {"Reference answer" , best , n <= HK_LIMIT}
     } ;
 
     // ---------- terminal: only the output of every algorithm ----------
@@ -282,7 +282,7 @@ int main(int argc , char** argv) {
         if(pr.ran) out << "<p><b>" << pr.name << ":</b> " << routeText(pr.p.order , places , stops) << "</p>\n";
     }
     if(plans[2].ran && best.value > 0){
-        out << "<p>Our place choice reaches " << num(chosen.value / best.value * 100 , 1) << " % of the exact best value.</p>\n";
+        out << "<p>Our place choice reaches " << num(chosen.value / best.value * 100 , 1) << " % of the reference value.</p>\n";
     }
     if(!everything.feasible){
         out << "<p>Visiting everything would need " << num(everything.time , 0) << " min and Rs " << num(everything.cost , 0)

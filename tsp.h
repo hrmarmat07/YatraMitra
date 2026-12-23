@@ -2,7 +2,7 @@
 #include "score.h"
 using namespace std ;
 
-const int BRUTE_LIMIT = 11 ;   // most stops (start included) that brute force will try
+const int BRUTE_LIMIT = 11 ;   
 
 struct CostTable {
     int n = 0 ;
@@ -10,12 +10,12 @@ struct CostTable {
 };
 
 struct TourResult {
-    vector<int> order ;       // positions in the stops list, start first
+    vector<int> order ;       
     double score = INF ;
     double time = 0 , cost = 0 , dist = 0 ;
-    long long orders = 0 ;    // how many orders were tried
-    long long steps = 0 ;     // work done (Held-Karp state moves)
-    vector<double> trail ;    // 2-opt: the score at the start and after every improvement
+    long long orders = 0 ;
+    long long steps = 0 ;     
+    vector<double> trail ;
 };
 
 CostTable buildTable(Graph& city , const vector<int>& stops , Weights wt){

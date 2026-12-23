@@ -6,20 +6,20 @@ using namespace std ;
 struct Place {
     string name ;
     double lat , lon ;
-    double visitMin ;   // minutes spent at the place
-    double ticket ;     // rupees
-    double vibe[5] ;    // history, photo, spiritual, food, chill (0 to 10)
+    double visitMin ;   
+    double ticket ;  
+    double vibe[5] ; 
 };
 
 struct Vehicle {
     string name ;
-    double speed ;      // km per hour
-    double base ;       // base fare in rupees
-    double perKm ;      // rupees for each km
-    double factor ;     // road factor (road km / straight km)
-    double wait ;       // waiting minutes
-    double minKm = 0 ;  // shortest trip this vehicle is used for (optional column 7)
-    double maxKm = 1e9 ;// longest trip this vehicle is used for (optional column 8)
+    double speed ;     
+    double base ;     
+    double perKm ;     
+    double factor ;    
+    double wait ;       
+    double minKm = 0 ;  
+    double maxKm = 1e9 ;
 };
 
 bool loadPlaces(const string& path , vector<Place>& places){

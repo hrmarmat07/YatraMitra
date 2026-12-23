@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YatraMitra: algorithm comparison</title>
+<style>
+body{margin:0;font:18px Georgia,serif;color:#222;background:#FFFDF6}.wrap{max-width:960px;margin:0 auto;padding:24px}
+table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:2px solid #222;padding:6px 10px;text-align:left}
+th{background:#FFE066}.bar{height:16px;background:#6C47FF;border-radius:4px}.bar2{height:16px;background:#FF8A5C;border-radius:4px}
+.card{background:#fff;border:3px solid #222;border-radius:12px;padding:12px 16px;margin:16px 0}.small{color:#555;font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Comparing the algorithms</h1>
+<p>Delhi, India. 12 places, Balanced mode, limits 12.0 hours and Rs 2000. All methods got the same places and the same cost table.</p>
+<h2>1. Ordering the same places</h2>
+<table>
+<tr><th>Method</th><th>Score</th><th>Time (min)</th><th>Cost (Rs)</th><th>Km</th><th>Work</th><th>Run time</th><th>Gap from best</th></tr>
+<tr><td>Brute force</td><td colspan="7">too many stops for this method</td></tr>
+<tr><td>Held-Karp</td><td>1.6278</td><td>171.6</td><td>236.8</td><td>42.6</td><td>135180</td><td>6.8570 ms<div class="bar" style="width:100%"></div></td><td>0.00 %<div class="bar2" style="width:0%"></div></td></tr>
+<tr><td>Nearest neighbour</td><td>1.6278</td><td>171.6</td><td>236.8</td><td>42.6</td><td>78</td><td>0.0009 ms<div class="bar" style="width:0%"></div></td><td>0.00 %<div class="bar2" style="width:0%"></div></td></tr>
+<tr><td>2-opt</td><td>1.6278</td><td>171.6</td><td>236.8</td><td>42.6</td><td>66</td><td>0.0018 ms<div class="bar" style="width:0%"></div></td><td>0.00 %<div class="bar2" style="width:0%"></div></td></tr>
+<tr><td>Hybrid</td><td>1.6278</td><td>171.6</td><td>236.8</td><td>42.6</td><td>44998</td><td>5.6857 ms<div class="bar" style="width:82%"></div></td><td>0.00 %<div class="bar2" style="width:0%"></div></td></tr>
+</table>
+<p class="small">Work: orders tried, or state moves and comparisons. Gap: how much worse than the best score.</p>
+<div class="card"><h2>Routes</h2>
+<p><b>Held-Karp:</b> Rajiv Chowk > Chandni Chowk > Jama Masjid > Red Fort > India Gate > National Museum > Lodhi Garden > Humayuns Tomb > Akshardham Temple > Lotus Temple > ISKCON Temple > Hauz Khas Village > Qutub Minar</p>
+<p><b>Nearest neighbour:</b> Rajiv Chowk > Chandni Chowk > Jama Masjid > Red Fort > India Gate > National Museum > Lodhi Garden > Humayuns Tomb > Akshardham Temple > Lotus Temple > ISKCON Temple > Hauz Khas Village > Qutub Minar</p>
+<p><b>2-opt:</b> Rajiv Chowk > Chandni Chowk > Jama Masjid > Red Fort > India Gate > National Museum > Lodhi Garden > Humayuns Tomb > Akshardham Temple > Lotus Temple > ISKCON Temple > Hauz Khas Village > Qutub Minar</p>
+<p><b>Hybrid:</b> Rajiv Chowk > Chandni Chowk > Jama Masjid > Red Fort > India Gate > National Museum > Lodhi Garden > Humayuns Tomb > Akshardham Temple > Lotus Temple > ISKCON Temple > Hauz Khas Village > Qutub Minar</p>
+</div>
+<div class="card"><h2>How each method got there</h2>
+<p><b>Held-Karp</b> remembered the best partial trip for every group of places, so it never repeated work: 135180 state moves.</p>
+<p><b>Nearest neighbour</b> went to the closest unvisited place every time, so it never looked ahead. It used 78 comparisons.</p>
+<p><b>2-opt</b> started from that trip (score 1.6278) and found nothing to improve.</p>
+<p><b>Hybrid</b> used the 2-opt trip (score 1.6278) as an upper limit for branch and bound. It looked at 44932 partial trips and confirmed that the 2-opt trip is the best.</p>
+</div>
+<div class="card"><h2>Verdict</h2>
+<p>Best score: 1.6278, found by Held-Karp, Nearest neighbour, 2-opt, Hybrid.</p>
+<p>Fastest method that is guaranteed to give the exact answer: Hybrid (5.6857 ms). It is 1.2 times faster than Held-Karp.</p>
+<p>Nearest neighbour is 0.00 % worse than the best. 2-opt is 0.00 % worse.</p>
+</div>
+<h2>2. Choosing places under the limits</h2>
+<table>
+<tr><th>Plan</th><th>Places</th><th>Value</th><th>Time (min)</th><th>Cost (Rs)</th><th>Fits?</th></tr>
+<tr><td>Visit everything</td><td>12</td><td>324.2</td><td>931.6</td><td>386.8</td><td>no</td></tr>
+<tr><td>Our place choice</td><td>9</td><td>256.9</td><td>708.1</td><td>281.6</td><td>yes</td></tr>
+<tr><td>Exact best</td><td>9</td><td>256.9</td><td>708.1</td><td>281.6</td><td>yes</td></tr>
+</table>
+<p><b>Visit everything:</b> Rajiv Chowk > Chandni Chowk > Jama Masjid > Red Fort > India Gate > National Museum > Lodhi Garden > Humayuns Tomb > Akshardham Temple > Lotus Temple > ISKCON Temple > Hauz Khas Village > Qutub Minar</p>
+<p><b>Our place choice:</b> Rajiv Chowk > Chandni Chowk > Jama Masjid > Red Fort > Akshardham Temple > Humayuns Tomb > India Gate > Lodhi Garden > Hauz Khas Village > Lotus Temple</p>
+<p><b>Exact best:</b> Rajiv Chowk > Chandni Chowk > Jama Masjid > Red Fort > Akshardham Temple > Humayuns Tomb > India Gate > Lodhi Garden > Hauz Khas Village > Lotus Temple</p>
+<p>Our place choice reaches 100.0 % of the exact best value.</p>
+<p>Visiting everything would need 932 min and Rs 387, more than the limits, so places must be dropped.</p>
+<p class="small">Times and fares are approximate sample values. Run times are averages over repeated runs on this computer.</p>
+</div>
+</body>
+</html>

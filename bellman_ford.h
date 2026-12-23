@@ -9,9 +9,9 @@ struct PathResult {
     vector<double> dist ;
     vector<int> parent ;
     bool negCycle = false ;
-    long long relaxations = 0 ;   // edges checked
-    long long updates = 0 ;       // distances actually improved
-    long long visited = 0 ;       // nodes taken out of the heap (Dijkstra)
+    long long relaxations = 0 ;   
+    long long updates = 0 ;       
+    long long visited = 0 ;
 };
 
 PathResult bellmanFord(const Graph& g , int src){
