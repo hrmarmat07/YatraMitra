@@ -110,8 +110,21 @@ int main() {
                 fail(rs , err);
                 return ;
             }
+            // live trip: the user's current position replaces the city start point
+            double lat = number(rq.get_param_value("lat") , -90 , 90 , 999);
+            double lon = number(rq.get_param_value("lon") , -180 , 180 , 999);
+            bool live = lat != 999 && lon != 999 ;
+            if(live){
+                if(Graph::haversineKm(lat , lon , places[0].lat , places[0].lon) > 100){
+                    fail(rs , "You are more than 100 km from this city, so a live trip cannot start here");
+                    return ;
+                }
+                places[0].name = "My_Location" ;
+                places[0].lat = lat ;
+                places[0].lon = lon ;
+            }
             TripRequest req ;
-            req.hours = number(rq.get_param_value("hours") , 1 , 168 , -1);
+            req.hours = number(rq.get_param_value("hours") , live ? 0.1 : 1 , 168 , -1);
             req.budget = number(rq.get_param_value("budget") , 0 , 100000 , -1);
             req.mode = (int)number(rq.get_param_value("mode") , 0 , 2 , -1);
             if(req.hours < 0){
@@ -168,7 +181,7 @@ int main() {
                        + ",\"limitTime\":" + d(req.hours * 60 , 0) + ",\"limitCost\":" + d(req.budget , 0)
                        + ",\"visited\":" + to_string(plan.order.size() - 1) + ",\"asked\":" + to_string(req.chosen.size()) + "},\"rows\":[" ;
 
-            double clock = START_MIN ;
+            double clock = number(rq.get_param_value("start") , 0 , 1439 , START_MIN) ;
             bool firstRow = true ;
             auto addRow = [&](double at , const string& title , const string& detail , bool travel ,
                               double la1 = 0 , double lo1 = 0 , double la2 = 0 , double lo2 = 0 ,
@@ -186,7 +199,7 @@ int main() {
             // each day is active from 09:00 to 19:00; after 19:00 the plan rests and goes on at 09:00 of the next day
             const double DAY_START = 9 * 60 , DAY_END = 19 * 60 ;
             auto nightIfLate = [&](){
-                if(fmod(clock , 1440) >= DAY_END){
+                if(!live && fmod(clock , 1440) >= DAY_END){
                     clock = (floor(clock / 1440) + 1) * 1440 + DAY_START ;
                     addRow(clock , "Overnight rest" , "Lodging is not included in your budget" , false , 0 , 0 , 0 , 0 , "" , "" , 0 , true);
                 }
